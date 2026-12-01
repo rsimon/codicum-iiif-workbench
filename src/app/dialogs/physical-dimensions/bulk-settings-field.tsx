@@ -34,11 +34,11 @@ export const BulkSettingsField = () => {
 
       <div className="flex flex-col gap-0.5">
         <FieldLabel htmlFor="bulk-apply" className="font-normal">
-          Apply to all canvases in this manifest
+          Apply to all canvases in manifest
         </FieldLabel>
 
         <FieldDescription className="text-xs">
-          The manifest has {otherCount} other {otherCount === 1 ? 'canvas' : 'canvases'}. Select 
+          This manifest has {otherCount} other {otherCount === 1 ? 'canvas' : 'canvases'}. Select 
           to apply the same physical scale to {otherCount === 1 ? 'it.' : 'each of them.'}
         </FieldDescription>
 
