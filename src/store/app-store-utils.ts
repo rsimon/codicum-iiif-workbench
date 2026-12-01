@@ -3,7 +3,6 @@ import { reorder } from '@atlaskit/pragmatic-drag-and-drop/reorder';
 import type { PhysicalSize, ReconstructionCanvas, SourceCanvas } from '@/types';
 import type { MoveDirection } from './app-store';
 
-
 /**                           **/
 /** GENERAL PARSING HELPERS   **/
 /**                           **/
@@ -49,25 +48,22 @@ export const toFragmentTarget = (canvas: CozyCanvas, bounds?: { x: number; y: nu
   return isFullSize ? canvas.id : `${canvas.id}#xywh=${x},${y},${w},${h}`;
 }
 
-
 /**                                  **/
 /** SOURCE CANVAS-RELATED HELPERS    **/
 /**                                  **/
 
-// Set physical size on a list of source canvases
-export const setSourceCanvasesPhysicalSize = (
+const applySourceCanvasesPhysicalSizes = (
   reconstruction: ReconstructionCanvas[],
   sizes: Map<string, PhysicalSize>,
-  sourceCanvasIds: string[],
-  size?: PhysicalSize,
+  physicalSizes: Map<string, PhysicalSize | undefined>,
 ): {
   reconstruction: ReconstructionCanvas[],
   sizes: Map<string, PhysicalSize>
 } => {
-  const ids = new Set(sourceCanvasIds);
-
+  const ids = new Set(physicalSizes.keys());
   const updatedSizes = new Map(sizes);
-  ids.forEach(id => {
+
+  physicalSizes.forEach((size, id) => {
     if (size)
       updatedSizes.set(id, size);
     else
@@ -76,6 +72,7 @@ export const setSourceCanvasesPhysicalSize = (
 
   const updatedReconstruction = reconstruction.map(r => {
     if (r.type === 'original') {
+      const size = physicalSizes.get(r.source.canvas.id);
       return ids.has(r.source.canvas.id) ? {
         ...r,
         physicalSize: size,
@@ -85,15 +82,51 @@ export const setSourceCanvasesPhysicalSize = (
       const isAffected = r.sources.some(s => ids.has(s.canvas.id));
       return isAffected ? {
         ...r,
-        sources: r.sources.map(source => ids.has(source.canvas.id) ? {
-          ...source,
-          physicalSize: size
-        } : source)
+        sources: r.sources.map(source => {
+          const size = physicalSizes.get(source.canvas.id);
+          return ids.has(source.canvas.id) ? { ...source, physicalSize: size } : source;
+        })
       } : r;
     }
   });
 
   return { sizes: updatedSizes, reconstruction: updatedReconstruction };
+}
+
+// Set the same physical size on a list of source canvases
+export const setSourceCanvasesPhysicalSize = (
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>,
+  sourceCanvasIds: string[],
+  size?: PhysicalSize,
+): {
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>
+} => {
+  const physicalSizes = new Map(sourceCanvasIds.map(id => [id, size]));
+  return applySourceCanvasesPhysicalSizes(reconstruction, sizes, physicalSizes);
+}
+
+// Set physical sizes on source canvases using a shared physical scale
+export const setSourceCanvasesPhysicalSizesByScale = (
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>,
+  canvases: CozyCanvas[],
+  scale: number,
+  unit: string
+): {
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>
+} => {
+  const round = (n: number) => Math.round(1000 * n) / 1000;
+
+  const physicalSizes = new Map(canvases.map(canvas => [canvas.id, {
+    width: round(canvas.width * scale),
+    height: round(canvas.height * scale),
+    unit: unit
+  }]));
+
+  return applySourceCanvasesPhysicalSizes(reconstruction, sizes, physicalSizes);
 }
 
 // Build a Map of canvasIds in reconstruction, by manifest ID

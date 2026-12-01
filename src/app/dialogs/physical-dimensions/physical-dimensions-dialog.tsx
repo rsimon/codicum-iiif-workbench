@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
-import type { CozyCanvas } from 'cozy-iiif';
+import type { CozyCanvas, CozyManifest } from 'cozy-iiif';
 import { Field, FieldContent, FieldLabel } from '@/shadcn/field';
 import { parseNumber } from '@/store/app-store-utils';
 import type { PhysicalSize } from '@/types';
@@ -20,6 +20,8 @@ interface PhysicalDimensionsDialogProps {
   open: boolean;
 
   canvas: CozyCanvas;
+
+  manifest: CozyManifest;
   
   physicalSize?: PhysicalSize;
 
@@ -53,7 +55,7 @@ export const PhysicalDimensionsDialog = (props: PhysicalDimensionsDialogProps) =
         align="center"
         sideOffset={38}
         className="w-sm">
-        <BulkSettingsProvider canvas={props.canvas}>
+        <BulkSettingsProvider canvas={props.canvas} manifest={props.manifest}>
           <PhysicalDimensionsDialogContent 
             {...contentProps} 
             onClose={() => props.onOpenChange(false)} />

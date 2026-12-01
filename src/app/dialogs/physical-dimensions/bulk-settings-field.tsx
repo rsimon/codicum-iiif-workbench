@@ -12,19 +12,18 @@ import {
 
 export const BulkSettingsField = () => {
   const { 
-    canvas,
     applyBulk, 
     setApplyBulk, 
     bulkStrategy,
     setBulkStrategy,
-    otherMatchingCanvases, 
-    otherMatchingWithSize 
+    otherCanvases, 
+    otherWithSize 
   } = useBulkSettings();
 
-  const matchingCount = otherMatchingCanvases.length;
-  const withSizeCount = otherMatchingWithSize.length;
+  const otherCount = otherCanvases.length;
+  const withSizeCount = otherWithSize.length;
 
-  return otherMatchingCanvases.length > 0 ? (
+  return otherCount > 0 ? (
     <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2.5 p-2.5 border rounded-md">
       <Checkbox
         id="bulk-apply"
@@ -35,20 +34,19 @@ export const BulkSettingsField = () => {
 
       <div className="flex flex-col gap-0.5">
         <FieldLabel htmlFor="bulk-apply" className="font-normal">
-          Also apply to {matchingCount} other {matchingCount === 1 ? 'canvas' : 'canvases'}
+          Apply to all canvases in manifest
         </FieldLabel>
 
         <FieldDescription className="text-xs">
-          {matchingCount === 1 ? 'This canvas has' : 'These canvases have'} the same pixel 
-          size ({canvas.width} × {canvas.height} px).
-          Select to apply the same physical size to {matchingCount === 1 ? 'it.' : 'each of them.'}
+          This manifest has {otherCount} other {otherCount === 1 ? 'canvas' : 'canvases'}. Select 
+          to apply the same physical scale to {otherCount === 1 ? 'it.' : 'each of them.'}
         </FieldDescription>
 
         {applyBulk && withSizeCount > 0 && (
           <>
             <FieldSeparator className="mt-1" />
 
-            <FieldSet className="space-y-2 mt-2.5">
+            <FieldSet className="space-y-2.5 mt-2.5 mb-1">
               <FieldLegend 
                 variant="label" 
                 className="data-[variant=label]:text-xs text-muted-foreground font-normal px-0.5">
@@ -58,7 +56,7 @@ export const BulkSettingsField = () => {
               <RadioGroup
                 value={bulkStrategy} 
                 onValueChange={setBulkStrategy}
-                className="gap-1 px-0.5">
+                className="gap-1.5 px-0.5">
                 <Field orientation="horizontal">
                   <RadioGroupItem 
                     value="keep" 
