@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react';
-import type { Dispatch, SetStateAction } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import type { CozyCanvas, CozyManifest } from 'cozy-iiif';
 import { useAppStore } from '@/store/app-store';
 
@@ -29,23 +29,33 @@ interface BulkSettingsContextValue {
 
 const BulkSettingsContext = createContext<BulkSettingsContextValue | undefined>(undefined);
 
-export const BulkSettingsProvider = ({ canvas, manifest, children }: { canvas: CozyCanvas, manifest: CozyManifest, children: React.ReactNode }) => {
+interface BulkSettingsProviderProps {
+
+  canvas: CozyCanvas;
+
+  manifest: CozyManifest;
+
+  children: ReactNode;
+
+}
+
+export const BulkSettingsProvider = (props: BulkSettingsProviderProps) => {
+  const { canvas, manifest } = props;
+
   const sizes = useAppStore(state => state.sizes);
 
   const [applyBulk, setApplyBulk] = useState(false);
   const [bulkStrategy, setBulkStrategy] = useState<BulkConflictStrategy>('keep');
-   
-  // All canvases in the same manifest, incl. this canvas
-  const allMatchingCanvases = useMemo(() => (
-    manifest.canvases
-  ), [manifest]);
 
-  // Just the other matching canvases, without this one
+  // Shorthand
+  const allMatchingCanvases = manifest.canvases;
+  
+  // Just the other canvases in the manifest, without this one
   const otherMatchingCanvases = useMemo(() => (
     allMatchingCanvases.filter(c => c.id !== canvas.id)
   ), [allMatchingCanvases, canvas.id]);
 
-  // Other matching canvases that already have a physical size set
+  // Other canvases that already have a physical size set
   const otherMatchingWithSize = useMemo(() => {
     return otherMatchingCanvases.filter(c => sizes.has(c.id));
   }, [otherMatchingCanvases, sizes]);
@@ -68,7 +78,7 @@ export const BulkSettingsProvider = ({ canvas, manifest, children }: { canvas: C
       otherMatchingWithSize,
       canvasesToResize
     }}>
-      {children}
+      {props.children}
     </BulkSettingsContext.Provider>
   )
 }
