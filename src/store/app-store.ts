@@ -14,7 +14,7 @@ import {
   removeSourceCanvasFromReconstruction,
   setReconstructionCanvasPixelSize,
   setReconstructionCanvasPhysicalSize,
-  setSourceCanvasesPhysicalSizes,
+  setSourceCanvasesPhysicalSize,
   setSourceCanvasesPhysicalSizesByScale
 } from './app-store-utils';
 
@@ -221,7 +221,7 @@ export const useAppStore = create<AppStore>()(
       updateReconstruction: reconstruction => set({ reconstruction }),
       
       setSourcePhysicalSize: (sourceCanvasId, size) => set(({ reconstruction, sizes }) => 
-        setSourceCanvasesPhysicalSizes(reconstruction, sizes, [sourceCanvasId], size)
+        setSourceCanvasesPhysicalSize(reconstruction, sizes, [sourceCanvasId], size)
       ),
 
       setSourcesPhysicalSizeByScale: (targetCanvases, scale, unit) => set(({ reconstruction, sizes }) =>

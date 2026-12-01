@@ -62,7 +62,7 @@ const applySourceCanvasesPhysicalSizes = (
 } => {
   const ids = new Set(physicalSizes.keys());
   const updatedSizes = new Map(sizes);
-  
+
   physicalSizes.forEach((size, id) => {
     if (size)
       updatedSizes.set(id, size);
@@ -94,7 +94,7 @@ const applySourceCanvasesPhysicalSizes = (
 }
 
 // Set the same physical size on a list of source canvases
-export const setSourceCanvasesPhysicalSizes = (
+export const setSourceCanvasesPhysicalSize = (
   reconstruction: ReconstructionCanvas[],
   sizes: Map<string, PhysicalSize>,
   sourceCanvasIds: string[],
