@@ -12,7 +12,6 @@ import {
 
 export const BulkSettingsField = () => {
   const { 
-    canvas,
     applyBulk, 
     setApplyBulk, 
     bulkStrategy,
@@ -39,9 +38,7 @@ export const BulkSettingsField = () => {
         </FieldLabel>
 
         <FieldDescription className="text-xs">
-          {matchingCount === 1 ? 'This canvas has' : 'These canvases have'} the same pixel 
-          size ({canvas.width} × {canvas.height} px).
-          Select to apply the same physical size to {matchingCount === 1 ? 'it.' : 'each of them.'}
+          They are part of the same manifest. Physical dimensions will be scaled to each canvas’s pixel size.
         </FieldDescription>
 
         {applyBulk && withSizeCount > 0 && (

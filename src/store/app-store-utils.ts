@@ -64,10 +64,22 @@ export const setSourceCanvasesPhysicalSize = (
   reconstruction: ReconstructionCanvas[],
   sizes: Map<string, PhysicalSize>
 } => {
-  const ids = new Set(sourceCanvasIds);
+  const physicalSizes = new Map(sourceCanvasIds.map(id => [id, size]));
+  return setSourceCanvasesPhysicalSizes(reconstruction, sizes, physicalSizes);
+}
 
+// Set distinct physical sizes on a list of source canvases
+export const setSourceCanvasesPhysicalSizes = (
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>,
+  physicalSizes: Map<string, PhysicalSize | undefined>,
+): {
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>
+} => {
+  const ids = new Set(physicalSizes.keys());
   const updatedSizes = new Map(sizes);
-  ids.forEach(id => {
+  physicalSizes.forEach((size, id) => {
     if (size)
       updatedSizes.set(id, size);
     else
@@ -76,6 +88,7 @@ export const setSourceCanvasesPhysicalSize = (
 
   const updatedReconstruction = reconstruction.map(r => {
     if (r.type === 'original') {
+      const size = physicalSizes.get(r.source.canvas.id);
       return ids.has(r.source.canvas.id) ? {
         ...r,
         physicalSize: size,
@@ -85,15 +98,30 @@ export const setSourceCanvasesPhysicalSize = (
       const isAffected = r.sources.some(s => ids.has(s.canvas.id));
       return isAffected ? {
         ...r,
-        sources: r.sources.map(source => ids.has(source.canvas.id) ? {
-          ...source,
-          physicalSize: size
-        } : source)
+        sources: r.sources.map(source => {
+          const size = physicalSizes.get(source.canvas.id);
+          return ids.has(source.canvas.id) ? { ...source, physicalSize: size } : source;
+        })
       } : r;
     }
   });
 
   return { sizes: updatedSizes, reconstruction: updatedReconstruction };
+}
+
+// Scale physical dimensions in proportion to the source canvases' pixel dimensions
+export const scaleSourceCanvasesPhysicalSizes = (
+  sourceCanvas: CozyCanvas,
+  targetCanvases: CozyCanvas[],
+  size: PhysicalSize
+): Map<string, PhysicalSize> => {
+  const round = (n: number) => Math.round(1000 * n) / 1000;
+
+  return new Map(targetCanvases.map(canvas => [canvas.id, {
+    width: round(size.width * canvas.width / sourceCanvas.width),
+    height: round(size.height * canvas.height / sourceCanvas.height),
+    unit: size.unit
+  }]));
 }
 
 // Build a Map of canvasIds in reconstruction, by manifest ID

@@ -34,7 +34,7 @@ export const SourcePreviewToolbar = (props: SourcePreviewToolbarProps) => {
 
   const size = useAppStore(state => state.sizes.get(props.selectedCanvas.id));
   const setSize = useAppStore(state => state.setSourcePhysicalSize);
-  const setSizes = useAppStore(state => state.setSourcesPhysicalSize);
+  const setSizesByScale = useAppStore(state => state.setSourcesPhysicalSizeByScale);
 
   const addToReconstruction = useAppStore(state => state.addSourceCanvasToReconstruction);
   const removeFromReconstruction = useAppStore(state => state.removeSourceCanvasFromReconstruction);
@@ -78,7 +78,7 @@ export const SourcePreviewToolbar = (props: SourcePreviewToolbarProps) => {
 
   const onSetPhysicalSize = (size: PhysicalSize, batch?: CozyCanvas[]) => {
     if (batch)
-      setSizes(batch.map(c => c.id), size);
+      setSizesByScale(props.selectedCanvas, batch, size);
     else
       setSize(props.selectedCanvas.id, size);
   }
@@ -99,6 +99,7 @@ export const SourcePreviewToolbar = (props: SourcePreviewToolbarProps) => {
 
         <PhysicalDimensionsDialog
           canvas={props.selectedCanvas}
+          manifest={props.selectedManifest}
           physicalSize={size}
           open={showDimensionsDialog}
           onOpenChange={onShowDimensionsDialog}
