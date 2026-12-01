@@ -78,10 +78,7 @@ export const SourcePreviewToolbar = (props: SourcePreviewToolbarProps) => {
 
   const onSetPhysicalSize = (size: PhysicalSize, batch?: CozyCanvas[]) => {
     if (batch)
-      setSizesByScale(batch, {
-        unit: size.unit,
-        unitsPerOSDUnit: size.width / props.selectedCanvas.width
-      });
+      setSizesByScale(batch, size.width / props.selectedCanvas.width, size.unit);
     else
       setSize(props.selectedCanvas.id, size);
   }
