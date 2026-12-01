@@ -1,8 +1,7 @@
 import { Cozy, type Bounds, type CozyCanvas, type CozyManifest } from 'cozy-iiif';
 import { reorder } from '@atlaskit/pragmatic-drag-and-drop/reorder';
-import type { PhysicalScale, PhysicalSize, ReconstructionCanvas, SourceCanvas } from '@/types';
+import type { PhysicalSize, ReconstructionCanvas, SourceCanvas } from '@/types';
 import type { MoveDirection } from './app-store';
-
 
 /**                           **/
 /** GENERAL PARSING HELPERS   **/
@@ -49,7 +48,6 @@ export const toFragmentTarget = (canvas: CozyCanvas, bounds?: { x: number; y: nu
   return isFullSize ? canvas.id : `${canvas.id}#xywh=${x},${y},${w},${h}`;
 }
 
-
 /**                                  **/
 /** SOURCE CANVAS-RELATED HELPERS    **/
 /**                                  **/
@@ -64,6 +62,7 @@ const applySourceCanvasesPhysicalSizes = (
 } => {
   const ids = new Set(physicalSizes.keys());
   const updatedSizes = new Map(sizes);
+  
   physicalSizes.forEach((size, id) => {
     if (size)
       updatedSizes.set(id, size);
