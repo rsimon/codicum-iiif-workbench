@@ -46,7 +46,7 @@ export const BulkSettingsField = () => {
           <>
             <FieldSeparator className="mt-1" />
 
-            <FieldSet className="space-y-2 mt-2.5">
+            <FieldSet className="space-y-2.5 mt-2.5 mb-1">
               <FieldLegend 
                 variant="label" 
                 className="data-[variant=label]:text-xs text-muted-foreground font-normal px-0.5">
@@ -56,7 +56,7 @@ export const BulkSettingsField = () => {
               <RadioGroup
                 value={bulkStrategy} 
                 onValueChange={setBulkStrategy}
-                className="gap-1 px-0.5">
+                className="gap-1.5 px-0.5">
                 <Field orientation="horizontal">
                   <RadioGroupItem 
                     value="keep" 
