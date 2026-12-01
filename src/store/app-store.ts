@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { CozyCanvas, CozyManifest } from 'cozy-iiif';
-import type { PhysicalSize, ReconstructionCanvas, SourceManifest } from '@/types';
+import type { PhysicalScale, PhysicalSize, ReconstructionCanvas, SourceManifest } from '@/types';
 import {
   appendEmptyCanvas,
   buildReconstructionSourceIndex,
@@ -14,9 +14,8 @@ import {
   removeSourceCanvasFromReconstruction,
   setReconstructionCanvasPixelSize,
   setReconstructionCanvasPhysicalSize,
-  setSourceCanvasesPhysicalSize,
   setSourceCanvasesPhysicalSizes,
-  scaleSourceCanvasesPhysicalSizes
+  setSourceCanvasesPhysicalSizesByScale
 } from './app-store-utils';
 
 interface AppStore {
@@ -52,8 +51,7 @@ interface AppStore {
 
   // Actions: combined
   setSourcePhysicalSize: (sourceCanvasId: string, size?: PhysicalSize) => void;
-  setSourcesPhysicalSize: (sourceCanvasIds: string[], size?: PhysicalSize) => void;
-  setSourcesPhysicalSizeByScale: (sourceCanvas: CozyCanvas, targetCanvases: CozyCanvas[], size: PhysicalSize) => void;
+  setSourcesPhysicalSizeByScale: (targetCanvases: CozyCanvas[], scale: PhysicalScale) => void;
   setReconstructionPhysicalSize: (canvasId: string, size?: PhysicalSize) => void;
   resetAll: () => void;
   loadProject: (sources: SourceManifest[], reconstruction: ReconstructionCanvas[]) => void;
@@ -223,21 +221,11 @@ export const useAppStore = create<AppStore>()(
       updateReconstruction: reconstruction => set({ reconstruction }),
       
       setSourcePhysicalSize: (sourceCanvasId, size) => set(({ reconstruction, sizes }) => 
-        setSourceCanvasesPhysicalSize(reconstruction, sizes, [sourceCanvasId], size)
+        setSourceCanvasesPhysicalSizes(reconstruction, sizes, [sourceCanvasId], size)
       ),
 
-      setSourcesPhysicalSize: (sourceCanvasIds, size) => set(({ reconstruction, sizes }) =>
-        sourceCanvasIds.length === 0
-          ? {}
-          : setSourceCanvasesPhysicalSize(reconstruction, sizes, sourceCanvasIds, size)
-      ),
-
-      setSourcesPhysicalSizeByScale: (sourceCanvas, targetCanvases, size) => set(({ reconstruction, sizes }) =>
-        setSourceCanvasesPhysicalSizes(
-          reconstruction,
-          sizes,
-          scaleSourceCanvasesPhysicalSizes(sourceCanvas, targetCanvases, size)
-        )
+      setSourcesPhysicalSizeByScale: (targetCanvases, scale) => set(({ reconstruction, sizes }) =>
+        setSourceCanvasesPhysicalSizesByScale(reconstruction, sizes, targetCanvases, scale)
       ),
 
       setReconstructionPhysicalSize: (canvasId, size) => set(({ reconstruction }) => ({

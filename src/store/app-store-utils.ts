@@ -1,6 +1,6 @@
 import { Cozy, type Bounds, type CozyCanvas, type CozyManifest } from 'cozy-iiif';
 import { reorder } from '@atlaskit/pragmatic-drag-and-drop/reorder';
-import type { PhysicalSize, ReconstructionCanvas, SourceCanvas } from '@/types';
+import type { PhysicalScale, PhysicalSize, ReconstructionCanvas, SourceCanvas } from '@/types';
 import type { MoveDirection } from './app-store';
 
 
@@ -54,22 +54,7 @@ export const toFragmentTarget = (canvas: CozyCanvas, bounds?: { x: number; y: nu
 /** SOURCE CANVAS-RELATED HELPERS    **/
 /**                                  **/
 
-// Set physical size on a list of source canvases
-export const setSourceCanvasesPhysicalSize = (
-  reconstruction: ReconstructionCanvas[],
-  sizes: Map<string, PhysicalSize>,
-  sourceCanvasIds: string[],
-  size?: PhysicalSize,
-): {
-  reconstruction: ReconstructionCanvas[],
-  sizes: Map<string, PhysicalSize>
-} => {
-  const physicalSizes = new Map(sourceCanvasIds.map(id => [id, size]));
-  return setSourceCanvasesPhysicalSizes(reconstruction, sizes, physicalSizes);
-}
-
-// Set distinct physical sizes on a list of source canvases
-export const setSourceCanvasesPhysicalSizes = (
+const applySourceCanvasesPhysicalSizes = (
   reconstruction: ReconstructionCanvas[],
   sizes: Map<string, PhysicalSize>,
   physicalSizes: Map<string, PhysicalSize | undefined>,
@@ -109,19 +94,39 @@ export const setSourceCanvasesPhysicalSizes = (
   return { sizes: updatedSizes, reconstruction: updatedReconstruction };
 }
 
-// Scale physical dimensions in proportion to the source canvases' pixel dimensions
-export const scaleSourceCanvasesPhysicalSizes = (
-  sourceCanvas: CozyCanvas,
-  targetCanvases: CozyCanvas[],
-  size: PhysicalSize
-): Map<string, PhysicalSize> => {
+// Set the same physical size on a list of source canvases
+export const setSourceCanvasesPhysicalSizes = (
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>,
+  sourceCanvasIds: string[],
+  size?: PhysicalSize,
+): {
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>
+} => {
+  const physicalSizes = new Map(sourceCanvasIds.map(id => [id, size]));
+  return applySourceCanvasesPhysicalSizes(reconstruction, sizes, physicalSizes);
+}
+
+// Set physical sizes on source canvases using a shared physical scale
+export const setSourceCanvasesPhysicalSizesByScale = (
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>,
+  canvases: CozyCanvas[],
+  scale: PhysicalScale,
+): {
+  reconstruction: ReconstructionCanvas[],
+  sizes: Map<string, PhysicalSize>
+} => {
   const round = (n: number) => Math.round(1000 * n) / 1000;
 
-  return new Map(targetCanvases.map(canvas => [canvas.id, {
-    width: round(size.width * canvas.width / sourceCanvas.width),
-    height: round(size.height * canvas.height / sourceCanvas.height),
-    unit: size.unit
+  const physicalSizes = new Map(canvases.map(canvas => [canvas.id, {
+    width: round(canvas.width * scale.unitsPerOSDUnit),
+    height: round(canvas.height * scale.unitsPerOSDUnit),
+    unit: scale.unit
   }]));
+
+  return applySourceCanvasesPhysicalSizes(reconstruction, sizes, physicalSizes);
 }
 
 // Build a Map of canvasIds in reconstruction, by manifest ID
