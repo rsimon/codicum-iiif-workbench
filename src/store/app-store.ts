@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { CozyCanvas, CozyManifest } from 'cozy-iiif';
-import type { PhysicalScale, PhysicalSize, ReconstructionCanvas, SourceManifest } from '@/types';
+import type { PhysicalSize, ReconstructionCanvas, SourceManifest } from '@/types';
 import {
   appendEmptyCanvas,
   buildReconstructionSourceIndex,
