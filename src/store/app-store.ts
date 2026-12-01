@@ -51,7 +51,7 @@ interface AppStore {
 
   // Actions: combined
   setSourcePhysicalSize: (sourceCanvasId: string, size?: PhysicalSize) => void;
-  setSourcesPhysicalSizeByScale: (targetCanvases: CozyCanvas[], scale: PhysicalScale) => void;
+  setSourcesPhysicalSizeByScale: (targetCanvases: CozyCanvas[], scale: number, unit: string) => void;
   setReconstructionPhysicalSize: (canvasId: string, size?: PhysicalSize) => void;
   resetAll: () => void;
   loadProject: (sources: SourceManifest[], reconstruction: ReconstructionCanvas[]) => void;
@@ -224,8 +224,8 @@ export const useAppStore = create<AppStore>()(
         setSourceCanvasesPhysicalSizes(reconstruction, sizes, [sourceCanvasId], size)
       ),
 
-      setSourcesPhysicalSizeByScale: (targetCanvases, scale) => set(({ reconstruction, sizes }) =>
-        setSourceCanvasesPhysicalSizesByScale(reconstruction, sizes, targetCanvases, scale)
+      setSourcesPhysicalSizeByScale: (targetCanvases, scale, unit) => set(({ reconstruction, sizes }) =>
+        setSourceCanvasesPhysicalSizesByScale(reconstruction, sizes, targetCanvases, scale, unit)
       ),
 
       setReconstructionPhysicalSize: (canvasId, size) => set(({ reconstruction }) => ({

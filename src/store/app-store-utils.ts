@@ -113,7 +113,8 @@ export const setSourceCanvasesPhysicalSizesByScale = (
   reconstruction: ReconstructionCanvas[],
   sizes: Map<string, PhysicalSize>,
   canvases: CozyCanvas[],
-  scale: PhysicalScale,
+  scale: number,
+  unit: string
 ): {
   reconstruction: ReconstructionCanvas[],
   sizes: Map<string, PhysicalSize>
@@ -121,9 +122,9 @@ export const setSourceCanvasesPhysicalSizesByScale = (
   const round = (n: number) => Math.round(1000 * n) / 1000;
 
   const physicalSizes = new Map(canvases.map(canvas => [canvas.id, {
-    width: round(canvas.width * scale.unitsPerOSDUnit),
-    height: round(canvas.height * scale.unitsPerOSDUnit),
-    unit: scale.unit
+    width: round(canvas.width * scale),
+    height: round(canvas.height * scale),
+    unit: unit
   }]));
 
   return applySourceCanvasesPhysicalSizes(reconstruction, sizes, physicalSizes);
