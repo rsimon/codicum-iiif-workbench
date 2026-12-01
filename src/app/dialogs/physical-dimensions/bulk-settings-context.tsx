@@ -17,11 +17,11 @@ interface BulkSettingsContextValue {
 
   setBulkStrategy: Dispatch<SetStateAction<BulkConflictStrategy>>;
 
-  allMatchingCanvases: CozyCanvas[];
+  allCanvases: CozyCanvas[];
 
-  otherMatchingCanvases: CozyCanvas[];
+  otherCanvases: CozyCanvas[];
 
-  otherMatchingWithSize: CozyCanvas[];
+  otherWithSize: CozyCanvas[];
 
   canvasesToResize: CozyCanvas[];
 
@@ -48,23 +48,23 @@ export const BulkSettingsProvider = (props: BulkSettingsProviderProps) => {
   const [bulkStrategy, setBulkStrategy] = useState<BulkConflictStrategy>('keep');
 
   // Shorthand
-  const allMatchingCanvases = manifest.canvases;
+  const allCanvases = manifest.canvases;
   
   // Just the other canvases in the manifest, without this one
-  const otherMatchingCanvases = useMemo(() => (
-    allMatchingCanvases.filter(c => c.id !== canvas.id)
-  ), [allMatchingCanvases, canvas.id]);
+  const otherCanvases = useMemo(() => (
+    allCanvases.filter(c => c.id !== canvas.id)
+  ), [allCanvases, canvas.id]);
 
   // Other canvases that already have a physical size set
-  const otherMatchingWithSize = useMemo(() => {
-    return otherMatchingCanvases.filter(c => sizes.has(c.id));
-  }, [otherMatchingCanvases, sizes]);
+  const otherWithSize = useMemo(() => {
+    return otherCanvases.filter(c => sizes.has(c.id));
+  }, [otherCanvases, sizes]);
 
   const canvasesToResize = useMemo(() => (
     bulkStrategy === 'replace' 
-      ? allMatchingCanvases
-      : allMatchingCanvases.filter(c => c.id === canvas.id || !sizes.has(c.id))
-  ), [canvas.id, bulkStrategy, allMatchingCanvases, sizes]);
+      ? allCanvases
+      : allCanvases.filter(c => c.id === canvas.id || !sizes.has(c.id))
+  ), [canvas.id, bulkStrategy, allCanvases, sizes]);
 
   return (
     <BulkSettingsContext.Provider value={{
@@ -73,9 +73,9 @@ export const BulkSettingsProvider = (props: BulkSettingsProviderProps) => {
       setApplyBulk,
       bulkStrategy,
       setBulkStrategy, 
-      allMatchingCanvases, 
-      otherMatchingCanvases, 
-      otherMatchingWithSize,
+      allCanvases, 
+      otherCanvases, 
+      otherWithSize,
       canvasesToResize
     }}>
       {props.children}
