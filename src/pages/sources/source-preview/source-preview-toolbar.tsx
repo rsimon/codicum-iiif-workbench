@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { IconCheck, IconDimensions, IconPlus, IconRulerMeasure } from '@tabler/icons-react';
 import type { CozyCanvas, CozyManifest } from 'cozy-iiif';
+import { PhysicalDimensionsDialog } from '@/app/dialogs/physical-dimensions';
+import { useMeasurement } from '@/app/measurement-tool';
 import { ToolbarToggle } from '@/components/toolbar-toggle';
 import { ViewerPaginationControl } from '@/components/viewer-pagination-control';
-import { PhysicalDimensionsDialog, useMeasurement } from '@/dialogs/physical-dimensions';
 import { Button } from '@/shadcn/button';
 import { Separator } from '@/shadcn/separator';
 import { useAppStore } from '@/store/app-store';
+import type { PhysicalSize } from '@/types';
 import { useSourcesStore } from '../sources-store';
 
 interface SourcePreviewToolbarProps {
@@ -32,6 +34,7 @@ export const SourcePreviewToolbar = (props: SourcePreviewToolbarProps) => {
 
   const size = useAppStore(state => state.sizes.get(props.selectedCanvas.id));
   const setSize = useAppStore(state => state.setSourcePhysicalSize);
+  const setSizesByScale = useAppStore(state => state.setSourcesPhysicalSizeByScale);
 
   const addToReconstruction = useAppStore(state => state.addSourceCanvasToReconstruction);
   const removeFromReconstruction = useAppStore(state => state.removeSourceCanvasFromReconstruction);
@@ -73,6 +76,13 @@ export const SourcePreviewToolbar = (props: SourcePreviewToolbarProps) => {
     }
   }, [isTapeMeasurePressed]);
 
+  const onSetPhysicalSize = (size: PhysicalSize, batch?: CozyCanvas[]) => {
+    if (batch)
+      setSizesByScale(batch, size.width / props.selectedCanvas.width, size.unit);
+    else
+      setSize(props.selectedCanvas.id, size);
+  }
+
   return (
     <div className="absolute px-4 bottom-8 w-full flex justify-center z-50 pointer-events-none">
       <div className="bg-white flex items-center gap-1 min-w-20 rounded-full p-1.5 pointer-events-auto
@@ -88,13 +98,12 @@ export const SourcePreviewToolbar = (props: SourcePreviewToolbarProps) => {
         <Separator orientation="vertical" />
 
         <PhysicalDimensionsDialog
-          canvasLabel={props.selectedCanvas.getLabel()}
-          canvasWidth={props.selectedCanvas.width}
-          canvasHeight={props.selectedCanvas.height}
+          canvas={props.selectedCanvas}
+          manifest={props.selectedManifest}
           physicalSize={size}
           open={showDimensionsDialog}
           onOpenChange={onShowDimensionsDialog}
-          onSizeChanged={size => setSize(props.selectedCanvas.id, size)}>
+          onSizeChanged={onSetPhysicalSize}>
           {size ? (
             <Button
               variant="ghost"
