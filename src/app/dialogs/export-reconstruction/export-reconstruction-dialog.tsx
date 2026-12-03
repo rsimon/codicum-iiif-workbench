@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { IconFileTypePdf, IconLoader2 } from '@tabler/icons-react';
 import { Check, Copy, Download } from 'lucide-react';
 import { IIIFIcon } from '@/components/iiif-icon';
 import { Button } from '@/shadcn/button';
@@ -7,6 +8,7 @@ import { Input } from '@/shadcn/input';
 import { Textarea } from '@/shadcn/textarea';
 import { useAppStore } from '@/store/app-store';
 import { createManifest } from './create-manifest';
+import { useExportPDF } from './use-export-pdf';
 import { 
   Dialog, 
   DialogContent, 
@@ -41,6 +43,8 @@ export const ExportReconstructionDialog = (props: ExportReconstructionDialogProp
   const [description, setDescription] = useState('');
   const [attribution, setAttribution] = useState('');
   const [copied, setCopied] = useState(false);
+
+  const { exportPDF, processing } = useExportPDF();
 
   const generatedManifest = useMemo(() => {
     if (!open) return;
@@ -83,7 +87,12 @@ export const ExportReconstructionDialog = (props: ExportReconstructionDialogProp
     document.body.removeChild(a);
     
     URL.revokeObjectURL(url);
-  };
+  }
+
+  const onExportPDF = async () => {
+    if (!generatedManifest) return;
+    await exportPDF(generatedManifest);
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -189,12 +198,21 @@ export const ExportReconstructionDialog = (props: ExportReconstructionDialogProp
         <DialogFooter className="block">
           <div className="flex gap-2 items-center justify-end">
             <Button 
-              variant="ghost" 
-              onClick={() => onOpenChange(false)}>
-              Cancel
+              className="pr-3"
+              variant="outline" 
+              onClick={onExportPDF}>
+              <div className="flex w-5 justify-center items-center mb-px">
+                {processing ? (
+                  <IconLoader2 className="size-4 animate-spin" />
+                ) : (
+                  <IconFileTypePdf 
+                    aria-hidden
+                    className="size-4.5" />
+                )} 
+              </div> Export PDF
             </Button>
 
-            <Button 
+            <Button
               className="pr-3"
               onClick={onDownload}>
               <Download 
