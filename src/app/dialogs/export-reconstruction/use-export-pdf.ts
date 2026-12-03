@@ -36,7 +36,7 @@ export const useExportPDF = () => {
       targetWidth: 1600,
       manifestId: manifest.id ?? manifest['@id'],
       manifestLabel: 'My object',
-      fontFamily: 'TimesRoman',
+      // fontFamily: 'TimesRoman',
       coverSheet: undefined,
       getCanvasAnnotations: id => {
         const annotations = canvases.find((c: any) => c.id === id)?.annotations?.[0]?.items;
