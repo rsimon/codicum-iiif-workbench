@@ -1,4 +1,4 @@
-import { convertManifest } from 'pdiiif';
+import { convertManifest } from '@aboutgeo/pdiiif';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const doExport = async (manifest: any) => {
