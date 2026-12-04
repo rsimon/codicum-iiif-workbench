@@ -89,9 +89,11 @@ export const ExportReconstructionDialog = (props: ExportReconstructionDialogProp
     URL.revokeObjectURL(url);
   };
 
-  const onExportPDF = async () => {
+  const onExportPDF = () => {
     if (!generatedManifest) return;
-    await exportPDF(generatedManifest);
+
+    exportPDF(generatedManifest).then(() => 
+      props.onOpenChange(false));
   }
 
   return (

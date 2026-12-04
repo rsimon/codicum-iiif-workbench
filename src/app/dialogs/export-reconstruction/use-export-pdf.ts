@@ -11,10 +11,16 @@ const doExport = async (manifest: any) => {
   });
 
   await convertManifest(
-    manifest,
+    // pdiiif uses @iiif-commons vault, and that caches 
+    // manifests by ID *sigh*
+    { 
+      ...structuredClone(manifest), 
+      id: `${manifest.id}?v=${crypto.randomUUID()}` 
+    },
     webWritable,
     {
-      ppi: 200
+      ppi: 200,
+      annotationsAsText: true
     }
   );
 
@@ -57,7 +63,7 @@ export const useExportPDF = () => {
     setProcessing(true);
     setError(undefined)
 
-    doExport(manifest)
+    return doExport(manifest)
       .then(url => {
         revoke();
 
