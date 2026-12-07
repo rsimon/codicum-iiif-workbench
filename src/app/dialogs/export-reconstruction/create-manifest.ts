@@ -86,7 +86,7 @@ const toCanvasItem = (r: ReconstructionCanvas) => {
           items: annotations.map(annotation => ({
             id: `${r.id}/annotation/${annotation.id}`,
             type: 'Annotation',
-            motivation: 'commenting',
+            motivation: 'painting',
             body: {
               type: 'TextualBody',
               value: generateHTML(annotation.content, SCHEMA_EXTENSIONS),
