@@ -1,7 +1,10 @@
-import { convertManifest } from '@aboutgeo/pdiiif';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const doExport = async (manifest: any) => {
+  // Lazy import: don't download PDIIIF code unnecessarily - it's
+  // >200kB and rarely used
+  const { convertManifest } = await import('@aboutgeo/pdiiif');
+
   const chunks: Uint8Array[] = [];
 
   const webWritable = new WritableStream<Uint8Array>({
