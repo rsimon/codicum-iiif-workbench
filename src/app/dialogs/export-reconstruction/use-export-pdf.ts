@@ -23,7 +23,8 @@ const doExport = async (manifest: any) => {
     webWritable,
     {
       ppi: 200,
-      annotationsAsText: true
+      annotationsAsText: true,
+      annotationFont: 'Times-Roman'
     }
   );
 
