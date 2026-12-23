@@ -23,9 +23,19 @@ export default defineConfig({
               priority: 20
             },
             {
-              name: 'ui-vendor',
+              name: 'ui-runtime',
               test: /node_modules[\\/](react(-dom)?|scheduler|@base-ui)[\\/]?/,
               priority: 20
+            },
+            {
+              name: 'rich-text-editor',
+              test: /node_modules[\\/](?:@tiptap[\\/][^\\/]+|prosemirror-[^\\/]+)[\\/]/,
+              priority: 30
+            },
+            {
+              name: 'pdiiif-export',
+              test: /node_modules[\\/]@aboutgeo[\\/]pdiiif[\\/]/,
+              priority: 30
             }
           ]
         }

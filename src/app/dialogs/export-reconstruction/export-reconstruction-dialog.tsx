@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, Download } from 'lucide-react';
+import { IconFileTypePdf, IconLoader2 } from '@tabler/icons-react';
 import { IIIFIcon } from '@/components/iiif-icon';
 import { Button } from '@/shadcn/button';
 import { Label } from '@/shadcn/label';
@@ -7,6 +8,7 @@ import { Input } from '@/shadcn/input';
 import { Textarea } from '@/shadcn/textarea';
 import { useAppStore } from '@/store/app-store';
 import { createManifest } from './create-manifest';
+import { useExportPDF } from './use-export-pdf';
 import { 
   Dialog, 
   DialogContent, 
@@ -41,6 +43,8 @@ export const ExportReconstructionDialog = (props: ExportReconstructionDialogProp
   const [description, setDescription] = useState('');
   const [attribution, setAttribution] = useState('');
   const [copied, setCopied] = useState(false);
+
+  const { exportPDF, processing } = useExportPDF();
 
   const generatedManifest = useMemo(() => {
     if (!open) return;
@@ -85,6 +89,13 @@ export const ExportReconstructionDialog = (props: ExportReconstructionDialogProp
     URL.revokeObjectURL(url);
   };
 
+  const onExportPDF = () => {
+    if (!generatedManifest) return;
+
+    exportPDF(generatedManifest).then(() => 
+      props.onOpenChange(false));
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-fit sm:max-w-[calc(100%-2rem)] gap-4">
@@ -125,8 +136,7 @@ export const ExportReconstructionDialog = (props: ExportReconstructionDialogProp
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Enter a description for this reconstruction"
-                rows={3}
-              />
+                rows={3} />
             </div>
             
             <div className="space-y-2">
@@ -189,12 +199,21 @@ export const ExportReconstructionDialog = (props: ExportReconstructionDialogProp
         <DialogFooter className="block">
           <div className="flex gap-2 items-center justify-end">
             <Button 
-              variant="ghost" 
-              onClick={() => onOpenChange(false)}>
-              Cancel
+              className="pr-3"
+              variant="outline" 
+              onClick={onExportPDF}>
+              <div className="flex w-5 justify-center items-center mb-px">
+                {processing ? (
+                  <IconLoader2 className="size-4 animate-spin" />
+                ) : (
+                  <IconFileTypePdf 
+                    aria-hidden
+                    className="size-4.5" />
+                )} 
+              </div> Export PDF
             </Button>
 
-            <Button 
+            <Button
               className="pr-3"
               onClick={onDownload}>
               <Download 
